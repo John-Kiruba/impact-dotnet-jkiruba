@@ -3,13 +3,15 @@ using StudentApi.Models;
 using StudentApi.Services;
 
 // Program.cs is the composition root. Middleware pipeline order:
-//   1. UseHttpsRedirection - redirects http:// requests to https://
-//   2. UseAuthorization    - would check auth if any endpoint required it
-//   3. MapControllers      - routes the request to a controller action
-// Swagger/OpenAPI is enabled on Day 4 once there's a real API to document.
+//   1. UseSwagger/UseSwaggerUI - serves the OpenAPI doc + Swagger UI (dev only)
+//   2. UseHttpsRedirection     - redirects http:// requests to https://
+//   3. UseAuthorization        - would check auth if any endpoint required it
+//   4. MapControllers          - routes the request to a controller action
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 // The repository owns the in-memory store, so it must be a Singleton - a
 // Scoped (per-request) lifetime would hand every request a fresh, empty
@@ -22,6 +24,12 @@ builder.Services.AddSingleton<IRepository<Student>, InMemoryRepository<Student>>
 builder.Services.AddScoped<IStudentService, StudentService>();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
