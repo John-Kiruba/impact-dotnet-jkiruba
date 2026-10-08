@@ -1,7 +1,7 @@
 namespace StudentConsoleApp.Models;
 
 // Data only: no console I/O, no list/repository code, no menu logic.
-public class Student : IEntity
+public class Student : IEntity, INamed
 {
     private int _age;
 

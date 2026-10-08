@@ -4,9 +4,12 @@ using StudentConsoleApp.Models;
 using StudentConsoleApp.Services;
 using StudentConsoleApp.Views;
 
-// Day 3 scratch wiring - manual DI (with a one-line repo swap) arrives on
-// Day 4, then the Microsoft DI container.
+// Manual DI: new up repo -> service -> controller by hand and run the loop.
+// To swap the repository implementation, change only this one line - the
+// service, view and controller never need to know which one is in use:
 IRepository<Student> repository = new InMemoryRepository<Student>();
+// IRepository<Student> repository = new SortedByNameInMemoryRepository<Student>();
+
 IStudentService service = new StudentService(repository);
 var view = new StudentView();
 var controller = new StudentController(service, view);
