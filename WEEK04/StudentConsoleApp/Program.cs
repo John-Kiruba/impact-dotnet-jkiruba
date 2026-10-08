@@ -1,20 +1,31 @@
+using Microsoft.Extensions.DependencyInjection;
 using StudentConsoleApp.Controllers;
 using StudentConsoleApp.Data;
 using StudentConsoleApp.Models;
 using StudentConsoleApp.Services;
 using StudentConsoleApp.Views;
 
-// Manual DI: new up repo -> service -> controller by hand and run the loop.
-// To swap the repository implementation, change only this one line - the
-// service, view and controller never need to know which one is in use:
-IRepository<Student> repository = new InMemoryRepository<Student>();
-// IRepository<Student> repository = new SortedByNameInMemoryRepository<Student>();
+var services = new ServiceCollection();
 
-IStudentService service = new StudentService(repository);
-var view = new StudentView();
-var controller = new StudentController(service, view);
+// The repository holds the in-memory store itself, so it must be a
+// Singleton - a Scoped or Transient registration would hand every caller
+// a fresh, empty dictionary and "lose" every student added elsewhere.
+services.AddSingleton<IRepository<Student>, InMemoryRepository<Student>>();
 
-SeedData(repository);
+// The service only forwards to the repository it's given and keeps no
+// state of its own, so Scoped is a safe, conventional default. A console
+// app only ever has one implicit "scope" for its whole run, but the
+// choice documents intent for when this graduates to a per-request host.
+services.AddScoped<IStudentService, StudentService>();
+
+services.AddScoped<StudentView>();
+services.AddScoped<StudentController>();
+
+using var provider = services.BuildServiceProvider();
+
+SeedData(provider.GetRequiredService<IRepository<Student>>());
+
+var controller = provider.GetRequiredService<StudentController>();
 controller.Run();
 
 static void SeedData(IRepository<Student> repository)
