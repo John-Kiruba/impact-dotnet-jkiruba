@@ -14,6 +14,7 @@ public class StudentView
         Console.WriteLine("2. Add student");
         Console.WriteLine("3. Update student");
         Console.WriteLine("4. Delete student");
+        Console.WriteLine("5. View transaction log");
         Console.WriteLine("0. Back");
         Console.Write("Choose an option: ");
 
@@ -56,6 +57,19 @@ public class StudentView
         Console.Write("Student id: ");
         int.TryParse(Console.ReadLine(), out var id);
         return id;
+    }
+
+    public void PrintTransactionLog(IEnumerable<string> entries)
+    {
+        var list = entries.ToList();
+        if (list.Count == 0)
+        {
+            Console.WriteLine("(no transactions yet)");
+            return;
+        }
+
+        foreach (var entry in list)
+            Console.WriteLine(entry);
     }
 
     public void ShowMessage(string message) => Console.WriteLine(message);

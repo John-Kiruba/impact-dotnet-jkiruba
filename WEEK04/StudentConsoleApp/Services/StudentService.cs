@@ -8,10 +8,12 @@ namespace StudentConsoleApp.Services;
 public class StudentService : IStudentService
 {
     private readonly IRepository<Student> _repository;
+    private readonly TransactionLog _transactionLog;
 
-    public StudentService(IRepository<Student> repository)
+    public StudentService(IRepository<Student> repository, TransactionLog transactionLog)
     {
         _repository = repository;
+        _transactionLog = transactionLog;
     }
 
     public ServiceResult<Student> AddStudent(Student student)
@@ -29,6 +31,7 @@ public class StudentService : IStudentService
             return ServiceResult<Student>.Fail($"Roll number '{student.RollNumber}' is already in use.");
 
         _repository.Add(student);
+        _transactionLog.LogMutation("Add", student.ToString());
         return ServiceResult<Student>.Ok(student);
     }
 
@@ -48,15 +51,18 @@ public class StudentService : IStudentService
             return ServiceResult.Fail($"Roll number '{student.RollNumber}' is already in use.");
 
         _repository.Update(student);
+        _transactionLog.LogMutation("Update", student.ToString());
         return ServiceResult.Ok();
     }
 
     public ServiceResult DeleteStudent(int id)
     {
-        if (_repository.GetById(id) is null)
+        var existing = _repository.GetById(id);
+        if (existing is null)
             return ServiceResult.Fail($"Student {id} does not exist.");
 
         _repository.Delete(id);
+        _transactionLog.LogMutation("Delete", existing.ToString());
         return ServiceResult.Ok();
     }
 }

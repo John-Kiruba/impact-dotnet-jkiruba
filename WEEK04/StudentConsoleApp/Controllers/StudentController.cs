@@ -10,11 +10,13 @@ public class StudentController
 {
     private readonly IStudentService _service;
     private readonly StudentView _view;
+    private readonly TransactionLog _transactionLog;
 
-    public StudentController(IStudentService service, StudentView view)
+    public StudentController(IStudentService service, StudentView view, TransactionLog transactionLog)
     {
         _service = service;
         _view = view;
+        _transactionLog = transactionLog;
     }
 
     public void Run()
@@ -35,6 +37,9 @@ public class StudentController
                     break;
                 case 4:
                     HandleDelete();
+                    break;
+                case 5:
+                    _view.PrintTransactionLog(_transactionLog.Entries);
                     break;
                 case 0:
                     running = false;

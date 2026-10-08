@@ -18,6 +18,10 @@ services.AddSingleton<IRepository<Student>, InMemoryRepository<Student>>();
 // choice documents intent for when this graduates to a per-request host.
 services.AddScoped<IStudentService, StudentService>();
 
+// Singleton: the log is shared history for the whole run, not per-call
+// state, so every resolved service/controller must see the same instance.
+services.AddSingleton<TransactionLog>();
+
 services.AddScoped<StudentView>();
 services.AddScoped<StudentController>();
 
