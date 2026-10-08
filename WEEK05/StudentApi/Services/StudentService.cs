@@ -47,4 +47,9 @@ public class StudentService : IStudentService
         _repository.Delete(id);
         return ServiceResult.Ok();
     }
+
+    public IEnumerable<Student> Search(string? name) =>
+        string.IsNullOrWhiteSpace(name)
+            ? _repository.GetAll()
+            : _repository.GetAll().Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
 }

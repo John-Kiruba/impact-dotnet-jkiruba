@@ -9,4 +9,5 @@ public interface IStudentService
     Student? GetById(int id);
     ServiceResult UpdateStudent(Student student);
     ServiceResult DeleteStudent(int id);
+    IEnumerable<Student> Search(string? name);
 }

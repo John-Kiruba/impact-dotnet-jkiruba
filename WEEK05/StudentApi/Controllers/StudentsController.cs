@@ -24,7 +24,11 @@ public class StudentsController : ControllerBase
     public ActionResult<IEnumerable<StudentReadDto>> GetAll() =>
         Ok(_service.GetAll().Select(s => s.ToReadDto()));
 
-    [HttpGet("{id}")]
+    [HttpGet("search")]
+    public ActionResult<IEnumerable<StudentReadDto>> Search([FromQuery] string? name) =>
+        Ok(_service.Search(name).Select(s => s.ToReadDto()));
+
+    [HttpGet("{id:int}")]
     public ActionResult<StudentReadDto> GetById(int id)
     {
         var student = _service.GetById(id);
@@ -49,7 +53,7 @@ public class StudentsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = readDto.Id }, readDto);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public IActionResult Update(int id, StudentCreateDto dto)
     {
         var student = dto.ToEntity();
@@ -61,7 +65,7 @@ public class StudentsController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("{id}/grade")]
+    [HttpGet("{id:int}/grade")]
     public ActionResult<string> GetGrade(int id, [FromQuery] GradeSystem system = GradeSystem.Percentage)
     {
         var student = _service.GetById(id);
@@ -77,7 +81,7 @@ public class StudentsController : ControllerBase
         return Ok(strategy.Describe(student.Score));
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public IActionResult Delete(int id)
     {
         var result = _service.DeleteStudent(id);
