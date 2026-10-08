@@ -1,20 +1,22 @@
+using StudentConsoleApp.Controllers;
 using StudentConsoleApp.Data;
 using StudentConsoleApp.Models;
 using StudentConsoleApp.Services;
+using StudentConsoleApp.Views;
 
-// Day 2 scratch check: exercise the service's business rules directly.
-// The interactive view/controller loop arrives on Day 3.
-IStudentService service = new StudentService(new InMemoryRepository<Student>());
+// Day 3 scratch wiring - manual DI (with a one-line repo swap) arrives on
+// Day 4, then the Microsoft DI container.
+IRepository<Student> repository = new InMemoryRepository<Student>();
+IStudentService service = new StudentService(repository);
+var view = new StudentView();
+var controller = new StudentController(service, view);
 
-var first = service.AddStudent(new Student { Name = "Asha Rao", Age = 16, RollNumber = "R-001", Email = "asha@example.com" });
-Console.WriteLine($"Add Asha: success={first.Success}");
+SeedData(repository);
+controller.Run();
 
-var duplicate = service.AddStudent(new Student { Name = "Imposter", Age = 20, RollNumber = "R-001", Email = "x@example.com" });
-Console.WriteLine($"Add duplicate roll number: success={duplicate.Success}, error={duplicate.Error}");
-
-var emptyName = service.AddStudent(new Student { Name = "", Age = 20, RollNumber = "R-002", Email = "y@example.com" });
-Console.WriteLine($"Add empty name: success={emptyName.Success}, error={emptyName.Error}");
-
-Console.WriteLine("\n-- All students --");
-foreach (var s in service.GetAll())
-    Console.WriteLine(s);
+static void SeedData(IRepository<Student> repository)
+{
+    repository.Add(new Student { Name = "Asha Rao", Age = 16, RollNumber = "R-001", Email = "asha@example.com" });
+    repository.Add(new Student { Name = "Ben Fernandes", Age = 17, RollNumber = "R-002", Email = "ben@example.com" });
+    repository.Add(new Student { Name = "Chen Wu", Age = 15, RollNumber = "R-003", Email = "chen@example.com" });
+}
