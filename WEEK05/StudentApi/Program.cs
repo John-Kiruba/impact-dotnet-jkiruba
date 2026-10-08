@@ -17,11 +17,13 @@ builder.Services.AddSwaggerGen();
 // Scoped (per-request) lifetime would hand every request a fresh, empty
 // dictionary and "lose" every student added by an earlier request.
 builder.Services.AddSingleton<IRepository<Student>, InMemoryRepository<Student>>();
+builder.Services.AddSingleton<IRepository<Teacher>, InMemoryRepository<Teacher>>();
 
-// The service only forwards to the repository it's given and keeps no
-// state of its own, so Scoped (one instance per HTTP request) is the
+// The services only forward to the repository they're given and keep no
+// state of their own, so Scoped (one instance per HTTP request) is the
 // conventional, safe default.
 builder.Services.AddScoped<IStudentService, StudentService>();
+builder.Services.AddScoped<ITeacherService, TeacherService>();
 
 var app = builder.Build();
 
