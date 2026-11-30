@@ -14,7 +14,11 @@ public class TeacherService : ITeacherService
 
     public ServiceResult<Teacher> AddTeacher(Teacher teacher)
     {
-        if (_repository.GetAll().Any(t => t.Email == teacher.Email))
+        var error = Validate(teacher);
+        if (error is not null)
+            return ServiceResult<Teacher>.Fail(error);
+
+        if (_repository.GetAll().Any(t => string.Equals(t.Email, teacher.Email, StringComparison.OrdinalIgnoreCase)))
             return ServiceResult<Teacher>.Fail($"Email '{teacher.Email}' is already in use.");
 
         _repository.Add(teacher);
@@ -28,9 +32,13 @@ public class TeacherService : ITeacherService
     public ServiceResult UpdateTeacher(Teacher teacher)
     {
         if (_repository.GetById(teacher.Id) is null)
-            return ServiceResult.Fail($"Teacher {teacher.Id} does not exist.");
+            return ServiceResult.NotFound($"Teacher {teacher.Id} does not exist.");
 
-        if (_repository.GetAll().Any(t => t.Email == teacher.Email && t.Id != teacher.Id))
+        var error = Validate(teacher);
+        if (error is not null)
+            return ServiceResult.Fail(error);
+
+        if (_repository.GetAll().Any(t => string.Equals(t.Email, teacher.Email, StringComparison.OrdinalIgnoreCase) && t.Id != teacher.Id))
             return ServiceResult.Fail($"Email '{teacher.Email}' is already in use.");
 
         _repository.Update(teacher);
@@ -40,9 +48,18 @@ public class TeacherService : ITeacherService
     public ServiceResult DeleteTeacher(int id)
     {
         if (_repository.GetById(id) is null)
-            return ServiceResult.Fail($"Teacher {id} does not exist.");
+            return ServiceResult.NotFound($"Teacher {id} does not exist.");
 
         _repository.Delete(id);
         return ServiceResult.Ok();
+    }
+
+    private static string? Validate(Teacher teacher)
+    {
+        if (string.IsNullOrWhiteSpace(teacher.Name))
+            return "Name cannot be empty.";
+        if (string.IsNullOrWhiteSpace(teacher.Designation))
+            return "Designation cannot be empty.";
+        return null;
     }
 }

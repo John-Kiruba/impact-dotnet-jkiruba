@@ -1,0 +1,144 @@
+{
+  "info": {
+    "name": "Week 5 - Student API",
+    "description": "Every endpoint of the unsecured Student API. Run `dotnet run --project StudentApi --launch-profile http` first. Requests run top to bottom: Create stores the new id in {{studentId}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5180" },
+    { "key": "studentId", "value": "1" },
+    { "key": "teacherId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "POST create student (201)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('Location header', () => pm.response.to.have.header('Location'));",
+            "pm.collectionVariables.set('studentId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Asha Rao\",\n  \"age\": 16,\n  \"score\": 82,\n  \"rollNumber\": \"R-001\",\n  \"email\": \"asha@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "POST duplicate roll number (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Someone Else\",\n  \"age\": 17,\n  \"score\": 60,\n  \"rollNumber\": \"R-001\",\n  \"email\": \"else@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "POST invalid body - automatic validation (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"age\": 3,\n  \"score\": 50,\n  \"rollNumber\": \"R-BAD\",\n  \"email\": \"not-an-email\"\n}" },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "GET all students (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students" }
+        },
+        {
+          "name": "GET student by id (200)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200', () => pm.response.to.have.status(200));",
+            "pm.test('internal field never leaks', () => pm.expect(pm.response.text().toLowerCase()).to.not.include('internaladmissionnotes'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/{{studentId}}" }
+        },
+        {
+          "name": "GET search ?name=asha (200)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/search?name=ASHA" }
+        },
+        {
+          "name": "GET search miss (200, empty list)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('empty', () => pm.expect(pm.response.json()).to.eql([]));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/search?name=zzz" }
+        },
+        {
+          "name": "GET grade - Percentage strategy (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/{{studentId}}/grade?system=Percentage" }
+        },
+        {
+          "name": "GET grade - GPA strategy (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/{{studentId}}/grade?system=Gpa" }
+        },
+        {
+          "name": "PUT update student (204)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('204', () => pm.response.to.have.status(204));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Asha R.\",\n  \"age\": 17,\n  \"score\": 91,\n  \"rollNumber\": \"R-001\",\n  \"email\": \"asha@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "PUT missing student (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ghost\",\n  \"age\": 20,\n  \"score\": 0,\n  \"rollNumber\": \"R-404\",\n  \"email\": \"ghost@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/students/9999"
+          }
+        },
+        {
+          "name": "DELETE student (204)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('204', () => pm.response.to.have.status(204));"] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/students/{{studentId}}" }
+        },
+        {
+          "name": "GET deleted student (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/students/{{studentId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Teachers",
+      "item": [
+        {
+          "name": "POST create teacher (201)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('teacherId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. Meera Nair\",\n  \"email\": \"meera@example.com\",\n  \"designation\": \"Lecturer\"\n}" },
+            "url": "{{baseUrl}}/api/teachers"
+          }
+        },
+        { "name": "GET all teachers (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/teachers" } },
+        { "name": "GET teacher by id (200)", "request": { "method": "GET", "url": "{{baseUrl}}/api/teachers/{{teacherId}}" } },
+        {
+          "name": "PUT update teacher (204)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. Meera Nair\",\n  \"email\": \"meera@example.com\",\n  \"designation\": \"Head of Department\"\n}" },
+            "url": "{{baseUrl}}/api/teachers/{{teacherId}}"
+          }
+        },
+        { "name": "DELETE teacher (204)", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/teachers/{{teacherId}}" } }
+      ]
+    }
+  ]
+}

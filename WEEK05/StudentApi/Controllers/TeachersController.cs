@@ -45,10 +45,10 @@ public class TeachersController : ControllerBase
         var teacher = dto.ToEntity();
         teacher.Id = id;
         var result = _service.UpdateTeacher(teacher);
-        if (!result.Success)
-            return result.Error!.Contains("does not exist") ? NotFound(result.Error) : BadRequest(result.Error);
+        if (result.Success)
+            return NoContent();
 
-        return NoContent();
+        return result.IsNotFound ? NotFound(result.Error) : BadRequest(result.Error);
     }
 
     [HttpDelete("{id:int}")]
