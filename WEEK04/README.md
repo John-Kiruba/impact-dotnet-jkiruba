@@ -65,10 +65,15 @@ presentation layer, not a re-implementation of what's "valid."
   **Scoped** — they hold no state of their own, so Scoped is the safe,
   conventional default; a console app only has one implicit scope for its
   whole run, but the choice documents intent for a future per-request host.
-- Program.cs demonstrates both manual DI (new-ing up repo → service →
-  controller by hand, with a one-line swap to
-  `SortedByNameInMemoryRepository<T>`) in its Day-4 commit history, then
-  the Microsoft DI container refactor.
+- Program.cs keeps **both** composition roots side by side, building the
+  same object graph:
+  - `dotnet run --project StudentConsoleApp -- --manual` — Task 4.7 manual
+    DI (repo → service → controller new-ed up by hand). Swapping to
+    `SortedByNameInMemoryRepository<T>` is a one-line change and nothing
+    else moves.
+  - `dotnet run --project StudentConsoleApp` — Task 4.8 Microsoft DI
+    container (`IRepository<>` registered as an open generic), which runs
+    identically to the manual version.
 
 ## Test coverage
 

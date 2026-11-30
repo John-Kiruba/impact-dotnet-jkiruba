@@ -56,6 +56,93 @@ public class StudentServiceTests
     }
 
     [Fact]
+    public void AddStudent_InvalidAge_IsRejected()
+    {
+        // Age is never set, so it holds the default 0: this is how an
+        // out-of-range age reaches the service without tripping the
+        // model's own setter guard (e.g. an object built by a deserializer).
+        var repository = new Mock<IRepository<Student>>();
+        repository.Setup(r => r.GetAll()).Returns(Enumerable.Empty<Student>());
+        var service = CreateService(repository);
+
+        var result = service.AddStudent(new Student { Name = "Asha Rao", RollNumber = "R-001", Email = "a@example.com" });
+
+        Assert.False(result.Success);
+        Assert.Contains("Age", result.Error);
+        repository.Verify(r => r.Add(It.IsAny<Student>()), Times.Never);
+    }
+
+    [Fact]
+    public void UpdateStudent_ValidChange_Succeeds()
+    {
+        var existing = MakeStudent(id: 1);
+        var repository = new Mock<IRepository<Student>>();
+        repository.Setup(r => r.GetById(1)).Returns(existing);
+        repository.Setup(r => r.GetAll()).Returns(new[] { existing });
+        var service = CreateService(repository);
+
+        var result = service.UpdateStudent(MakeStudent(id: 1, name: "Asha R."));
+
+        Assert.True(result.Success);
+        repository.Verify(r => r.Update(It.IsAny<Student>()), Times.Once);
+    }
+
+    [Fact]
+    public void UpdateStudent_DuplicateRollNumber_IsRejected()
+    {
+        var first = MakeStudent(id: 1, roll: "R-001");
+        var second = MakeStudent(id: 2, roll: "R-002");
+        var repository = new Mock<IRepository<Student>>();
+        repository.Setup(r => r.GetById(1)).Returns(first);
+        repository.Setup(r => r.GetAll()).Returns(new[] { first, second });
+        var service = CreateService(repository);
+
+        var result = service.UpdateStudent(MakeStudent(id: 1, roll: "R-002"));
+
+        Assert.False(result.Success);
+        repository.Verify(r => r.Update(It.IsAny<Student>()), Times.Never);
+    }
+
+    [Fact]
+    public void UpdateStudent_EmptyName_IsRejected()
+    {
+        var repository = new Mock<IRepository<Student>>();
+        repository.Setup(r => r.GetById(1)).Returns(MakeStudent(id: 1));
+        var service = CreateService(repository);
+
+        var result = service.UpdateStudent(MakeStudent(id: 1, name: ""));
+
+        Assert.False(result.Success);
+        repository.Verify(r => r.Update(It.IsAny<Student>()), Times.Never);
+    }
+
+    [Fact]
+    public void UpdateStudent_InvalidAge_IsRejected()
+    {
+        var repository = new Mock<IRepository<Student>>();
+        repository.Setup(r => r.GetById(1)).Returns(MakeStudent(id: 1));
+        var service = CreateService(repository);
+
+        var result = service.UpdateStudent(new Student { Id = 1, Name = "Asha Rao", RollNumber = "R-001" });
+
+        Assert.False(result.Success);
+        repository.Verify(r => r.Update(It.IsAny<Student>()), Times.Never);
+    }
+
+    [Fact]
+    public void GetAll_And_GetById_DelegateToRepository()
+    {
+        var student = MakeStudent(id: 1);
+        var repository = new Mock<IRepository<Student>>();
+        repository.Setup(r => r.GetAll()).Returns(new[] { student });
+        repository.Setup(r => r.GetById(1)).Returns(student);
+        var service = CreateService(repository);
+
+        Assert.Single(service.GetAll());
+        Assert.Same(student, service.GetById(1));
+    }
+
+    [Fact]
     public void UpdateStudent_MissingId_FailsCleanly()
     {
         var repository = new Mock<IRepository<Student>>();

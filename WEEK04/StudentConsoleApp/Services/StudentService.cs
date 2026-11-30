@@ -47,6 +47,9 @@ public class StudentService : IStudentService
         if (string.IsNullOrWhiteSpace(student.Name))
             return ServiceResult.Fail("Name cannot be empty.");
 
+        if (student.Age < 5 || student.Age > 100)
+            return ServiceResult.Fail("Age must be between 5 and 100.");
+
         if (_repository.GetAll().Any(s => s.RollNumber == student.RollNumber && s.Id != student.Id))
             return ServiceResult.Fail($"Roll number '{student.RollNumber}' is already in use.");
 
