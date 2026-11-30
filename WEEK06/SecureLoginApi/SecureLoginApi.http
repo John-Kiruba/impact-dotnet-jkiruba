@@ -1,0 +1,47 @@
+### Task 6.15 evidence: Student token -> 403, Teacher token -> 200.
+### Run: dotnet run --project SecureLoginApi --launch-profile http
+### Demo users are seeded (as PBKDF2 hashes only) in appsettings.Development.json;
+### their passwords are listed in WEEK06/README.md.
+
+@baseUrl = http://localhost:5280
+
+### 1. Log in as the Student
+# @name student
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "asha", "password": "Student#Demo2026" }
+
+### 2. Log in as the Teacher
+# @name teacher
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "meera", "password": "Teacher#Demo2026" }
+
+### 3. Any signed-in user can read -> 200
+GET {{baseUrl}}/api/students
+Authorization: Bearer {{student.response.body.$.token}}
+
+### 4. Student on the Teacher-only write -> 403 Forbidden
+PUT {{baseUrl}}/api/students/1/score
+Authorization: Bearer {{student.response.body.$.token}}
+Content-Type: application/json
+
+{ "score": 100 }
+
+### 5. Teacher on the same write -> 200 OK
+PUT {{baseUrl}}/api/students/1/score
+Authorization: Bearer {{teacher.response.body.$.token}}
+Content-Type: application/json
+
+{ "score": 95 }
+
+### 6. No token -> 401 Unauthorized
+GET {{baseUrl}}/api/students
+
+### 7. Wrong password -> 401 (same response as an unknown user)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "meera", "password": "not-it" }
